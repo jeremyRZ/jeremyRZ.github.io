@@ -19,6 +19,8 @@ jobs:
             .github
           fetch-depth: 1
       - name: Read and validate Google Scholar
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: |
           python -m pip install --quiet beautifulsoup4==4.13.5 playwright==1.55.0
           python .github/scholar.py
