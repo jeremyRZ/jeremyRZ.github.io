@@ -1,7 +1,7 @@
 import re
 from datetime import datetime
 from pathlib import Path
-from urllib.request import Request, urlopen
+from playwright.sync_api import sync_playwright
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
@@ -53,8 +53,15 @@ def update(page, values, date):
 
 if __name__ == "__main__":
     path = Path("index.html")
-    with urlopen(Request(URL, headers={"User-Agent": "RuiZhaoHomepage/1.0 (+https://jeremyrz.github.io/)"}), timeout=30) as response:
-        values = parse(response.read().decode("utf-8"))
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome")
+        tab = browser.new_page(locale="en-US")
+        response = tab.goto(URL, wait_until="domcontentloaded", timeout=45000)
+        print("Scholar status", response.status, tab.title()[:80])
+        if not response.ok:
+            raise RuntimeError(f"Scholar HTTP {response.status}")
+        values = parse(tab.content())
+        browser.close()
     today = datetime.now(ZoneInfo("Asia/Macau")).strftime("%B %d, %Y").replace(" 0", " ")
     result = update(path.read_bytes().decode("utf-8"), values, today)
     print(dict(zip(LABELS, values)), today)
