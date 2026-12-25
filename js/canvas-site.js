@@ -53,7 +53,7 @@ style.textContent = `
 .paper-reader-title{cursor:pointer}
 .paper-with-thumb a[hidden]{display:none!important}
 .paper-preview[hidden]{display:none}.paper-preview iframe{width:100%;height:100%;border:0}
-@media(max-width:600px){.paper-preview{left:12px!important;top:15vh!important;height:65vh}}
+@media(max-width:600px){.paper-preview{height:65vh}}
 `;
 document.head.append(style);
 
@@ -121,8 +121,11 @@ if (titles.length) {
   document.body.append(preview);
   let timer;
   let active;
+  let activeTrigger;
+  let previewBlockedUntil = 0;
   const reader = document.createElement('dialog');
   reader.className = 'paper-reader';
+  reader.id = 'paper-reader-dialog';
   reader.setAttribute('aria-labelledby', 'paper-reader-heading');
   const toolbar = document.createElement('header');
   const readerTitle = document.createElement('strong');
@@ -142,7 +145,11 @@ if (titles.length) {
   reader.append(toolbar, pages);
   document.body.append(reader);
   dismiss.addEventListener('click', () => reader.close());
-  reader.addEventListener('close', () => pages.removeAttribute('src'));
+  reader.addEventListener('close', () => {
+    pages.removeAttribute('src');
+    previewBlockedUntil = performance.now() + 250;
+    close();
+  });
 
   function read(title, pdf) {
     close();
@@ -150,6 +157,7 @@ if (titles.length) {
     directLink.href = pdf.href;
     pages.src = pdf.href + '#page=1&view=FitH';
     reader.showModal();
+    close();
   }
 
   let lens;
@@ -193,26 +201,49 @@ if (titles.length) {
     removeLens();
     stage.classList.remove('is-zoomed');
     zoom.setAttribute('aria-pressed', 'false');
-    if (active) active.setAttribute('aria-expanded','false');
+    if (activeTrigger) activeTrigger.setAttribute('aria-expanded','false');
     active = null;
+    activeTrigger = null;
   }
-  function show(title, pdf, thumbnail) {
+  function show(title, pdf, thumbnail, trigger) {
     clearTimeout(timer);
-    if (reader.open || (active === title && !preview.hidden)) return;
+    if (reader.open || performance.now() < previewBlockedUntil || (activeTrigger === trigger && !preview.hidden)) return;
     close();
     active = title;
-    title.setAttribute('aria-expanded', 'true');
+    activeTrigger = trigger;
+    trigger.setAttribute('aria-expanded', 'true');
     open.href = pdf.href;
     image.src = thumbnail;
     preview.hidden = false;
-    const rect = title.getBoundingClientRect();
+
+    // Position beside the actual thumbnail, not the unrelated title.
+    const rect = trigger.getBoundingClientRect();
     const width = preview.offsetWidth;
     const height = preview.offsetHeight;
-    const left = Math.max(12, Math.min(rect.left, innerWidth - width - 12));
-    const preferredTop = rect.bottom + 6 + height <= innerHeight - 12
-      ? rect.bottom + 6 : rect.top - height - 6;
-    preview.style.left = left + 'px';
-    preview.style.top = Math.max(12, preferredTop) + 'px';
+    const margin = 12;
+    const gap = 10;
+    const availableRight = innerWidth - rect.right - margin;
+    const availableLeft = rect.left - margin;
+    const headerBottom = document.querySelector('.page-header .navbar')?.getBoundingClientRect().bottom || 0;
+    const minTop = Math.max(margin, Math.min(100, headerBottom) + 6);
+    const maxTop = Math.max(minTop, innerHeight - height - margin);
+    let left;
+    let top;
+    if (availableRight >= width + gap) {
+      left = rect.right + gap;
+      top = rect.top;
+    } else if (availableLeft >= width + gap) {
+      left = rect.left - width - gap;
+      top = rect.top;
+    } else {
+      // On tighter screens prefer the nearby vertical side with more room.
+      left = rect.left + (rect.width - width) / 2;
+      const below = innerHeight - rect.bottom - margin;
+      const above = rect.top - minTop;
+      top = below >= height + gap || below >= above ? rect.bottom + gap : rect.top - height - gap;
+    }
+    preview.style.left = Math.max(margin, Math.min(left, innerWidth - width - margin)) + 'px';
+    preview.style.top = Math.max(minTop, Math.min(top, maxTop)) + 'px';
     mountLens();
   }
 
@@ -229,6 +260,7 @@ if (titles.length) {
   preview.addEventListener('pointerleave', later);
   document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
   window.addEventListener('resize', close);
+  window.addEventListener('scroll', close, {passive:true});
   titles.forEach(title => {
     const card = title.closest('.home-publications-item, .pub-list-item');
     const pdf = [...card.querySelectorAll('a[href]')].find(link =>
@@ -265,16 +297,17 @@ if (titles.length) {
     card.classList.add('paper-with-thumb');
     card.prepend(thumbLink);
     title.tabIndex = 0;
-    title.setAttribute('aria-controls', preview.id);
-    title.setAttribute('aria-expanded', 'false');
-    for (const trigger of [title, thumbLink]) {
-      trigger.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse' || event.pointerType === 'pen') show(title, pdf, thumbnail);
-      });
-      trigger.addEventListener('pointerleave', later);
-      trigger.addEventListener('focus', () => show(title, pdf, thumbnail));
-      trigger.addEventListener('blur', later);
-    }
+    title.setAttribute('aria-controls', reader.id);
+    thumbLink.setAttribute('aria-haspopup', 'dialog');
+    thumbLink.setAttribute('aria-controls', preview.id);
+    thumbLink.setAttribute('aria-expanded', 'false');
+    // The title and thumbnail both open the reader on activation.
+    // Only the thumbnail offers a nearby first-page hover preview.
+    thumbLink.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse' || event.pointerType === 'pen') show(title, pdf, thumbnail, thumbLink);
+    });
+    thumbLink.addEventListener('pointerleave', later);
+    thumbLink.addEventListener('blur', later);
   });
 }
 const widgets = document.querySelectorAll('[data-canvas-effect]');
