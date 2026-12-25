@@ -270,3 +270,35 @@ body.rz-home {
   .rz-home .rz-impact .scholar-metric { padding-left: .45rem; }
   .rz-home .rz-impact .scholar-metric strong { font-size: 1.65rem; }
 }
+
+/* Recruitment is a primary homepage task, not an end-of-page afterthought. */
+.rz-home .rz-profile-heading .rz-affiliation { margin-bottom: .8rem; }
+.rz-home .rz-recruit-entrance {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem .9rem;
+  margin: .1rem 0 1rem;
+  color: var(--home-muted);
+  font-size: var(--home-small);
+}
+.rz-home .rz-join-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 44px;
+  padding: .5rem .85rem;
+  color: #fff;
+  background: var(--home-accent);
+  border: 1px solid var(--home-accent);
+  border-radius: 4px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.rz-home .rz-join-link:hover { color: #fff; background: #0d437e; text-decoration: none; }
+.rz-home #recruit { scroll-margin-top: 78px; }
+.rz-home .rz-recruit + .rz-research { border-top: 0; }
+@media (max-width: 640px) {
+  .rz-home .rz-recruit-entrance { align-items: flex-start; gap: .45rem .75rem; margin: .15rem 0 .25rem; }
+  .rz-home #recruit { scroll-margin-top: 60px; }
+}
