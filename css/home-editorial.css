@@ -271,5 +271,5 @@ body.rz-home {
   .rz-home .rz-impact .scholar-metric strong { font-size: 1.65rem; }
 }
 
-/* Recruitment follows the biography, without a redundant shortcut. */
-.rz-home .rz-recruit + .rz-research { border-top: 0; }
+/* Recruitment follows the academic profile, before selected publications. */
+.rz-home .rz-recruit + #featured { border-top: 0; }
