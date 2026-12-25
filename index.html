@@ -99,7 +99,8 @@
       }
     </style>
       <link rel="stylesheet" href="/css/apple-theme.css?v=14" />
-    <link rel="stylesheet" href="/css/home-editorial.css?v=1" />
+    <link rel="stylesheet" href="/css/home-editorial.css?v=2" />
+  <link rel="stylesheet" href="/css/email-contact.css?v=1" />
 </head>
 
   <body
@@ -165,7 +166,7 @@
         <aside class="rz-profile-aside" aria-label="Profile and contact">
           <img class="rz-portrait" src="/authors/admin/avatar.png" width="974" height="974" alt="Rui ZHAO" decoding="async" fetchpriority="high" />
           <div class="rz-profile-contact">
-          <a class="rz-email" href="mailto:zhaorui@must.edu.mo"><svg class="ui-icon" aria-hidden="true"><use href="#icon-mail"/></svg><span>zhaorui@must.edu.mo</span></a>
+          <div class="rz-email email-contact"><button type="button" class="email-reveal" data-email-reveal><svg class="ui-icon" aria-hidden="true"><use href="#icon-mail"/></svg><span>Show email address</span></button><noscript><a href="https://fie.must.edu.mo/id-1444/person/view/id-13799.html?locale=en_US">University profile</a></noscript></div>
           <ul class="rz-profile-links">
             <li><a href="https://scholar.google.com/citations?user=-8lB0z4AAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener">Google Scholar</a></li>
             <li><a href="https://orcid.org/0000-0003-1993-3129" target="_blank" rel="noopener">ORCID</a></li>
@@ -340,7 +341,7 @@
             <p>I am actively looking for students who are passionate about the research areas listed above.</p>
             <h3>Open positions</h3>
             <ul class="rz-positions"><li>Ph.D. Students</li><li>M.Sc. Students</li><li>UG Research Assistants</li></ul>
-            <a class="rz-contact-action" href="mailto:zhaorui@must.edu.mo">Email me <span aria-hidden="true">→</span></a>
+            <div class="email-contact email-contact-recruit"><button type="button" class="rz-contact-action email-reveal" data-email-reveal>Show email address <span aria-hidden="true">→</span></button><noscript><a href="https://fie.must.edu.mo/id-1444/person/view/id-13799.html?locale=en_US">University profile</a></noscript></div>
             <p class="rz-recruit-note">Interested candidates should send their CV, transcript, and links to representative projects or papers.</p>
           </div>
           <div class="rz-requirements">
@@ -442,5 +443,5 @@
     </div>
     <script src="/js/site-ui.js?v=3" defer></script>
     <script src="/js/analytics.js?v=2" defer></script>
-  <script type="module" src="/js/canvas-site.js?v=9"></script></body>
+  <script type="module" src="/js/canvas-site.js?v=9"></script><script src="/js/email-contact.js?v=1" defer></script></body>
 </html>

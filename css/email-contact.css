@@ -1,0 +1,17 @@
+/* Contact controls share the site's type and color without exposing the address. */
+.email-contact .email-reveal:not(.rz-contact-action) {
+  display: inline-flex; align-items: center; gap: .45em; color: #145ba3;
+  font: inherit; font-weight: 650; background: transparent; border: 0;
+  padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .15em;
+}
+.email-contact .email-reveal:not(.rz-contact-action):hover { color: #0d437e; }
+.email-contact .email-reveal:focus-visible, .email-contact .email-copy:focus-visible {
+  outline: 2px solid #145ba3; outline-offset: 3px;
+}
+.email-contact-details { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3em .65em; max-width: 100%; }
+.email-contact-details a { color: #145ba3; text-decoration: underline; text-underline-offset: .15em; overflow-wrap: anywhere; }
+.email-contact .email-copy { font: inherit; font-size: .85em; color: #145ba3; background: transparent; border: 1px solid #bfcede; border-radius: 4px; padding: .12em .45em; cursor: pointer; }
+.email-copy-status { font-size: .8em; color: #526276; }
+.email-copy-status:empty { display: none; }
+.rz-home .email-contact-recruit .email-contact-details { margin: .15rem 0 .75rem; }
+.rz-home .rz-contact-action.email-reveal { border: 0; cursor: pointer; text-align: left; }
